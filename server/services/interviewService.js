@@ -50,6 +50,8 @@ import Interview from '../models/Interview.js'
 import { generateAIContent } from '../providers/geminiProvider.js'
 import { buildPrompt } from '../utils/promptBuilder.js'
 import { parseQuestions } from '../utils/aiResponseParser.js'
+import { buildEvaluationPrompt } from '../utils/evaluationPromptBuilder.js'
+import { parseFeedback } from '../utils/feedbackParser.js'
 import ApiError from '../utils/ApiError.js'
 
 // ─── Generate Interview ────────────────────────────────────────────────────────
@@ -194,3 +196,165 @@ export const deleteInterview = async (userId, interviewId) => {
 
   await interview.deleteOne()
 }
+
+// ─── Start Interview ───────────────────────────────────────────────────────────
+
+/**
+ * startInterview
+ * --------------
+ * Transitions an interview from 'pending' → 'in-progress'.
+ * Idempotent: if already 'in-progress', returns it unchanged.
+ * Guards against re-starting a completed interview.
+ *
+ * Called when the user clicks "Begin Interview" on InterviewDetail and the
+ * InterviewSession page mounts. This marks the official start of the session.
+ *
+ * @param {string} userId       — MongoDB ObjectId of the authenticated user
+ * @param {string} interviewId  — MongoDB ObjectId of the interview
+ * @returns {Promise<Object>}   — The updated interview document
+ * @throws {ApiError} 404       — Interview not found
+ * @throws {ApiError} 403       — Ownership mismatch
+ * @throws {ApiError} 400       — Interview already completed
+ */
+export const startInterview = async (userId, interviewId) => {
+  const interview = await Interview.findById(interviewId)
+
+  if (!interview) {
+    throw new ApiError(404, 'Interview not found')
+  }
+
+  if (interview.userId.toString() !== userId.toString()) {
+    throw new ApiError(403, 'You are not authorized to access this interview')
+  }
+
+  // Guard: can't restart a finished interview
+  if (interview.status === 'completed') {
+    throw new ApiError(400, 'This interview has already been completed')
+  }
+
+  // Idempotent: already in-progress → just return it (no unnecessary DB write)
+  if (interview.status === 'in-progress') {
+    return interview
+  }
+
+  interview.status = 'in-progress'
+  await interview.save()
+
+  return interview
+}
+
+// ─── Submit Interview ──────────────────────────────────────────────────────────
+
+/**
+ * submitInterview
+ * ---------------
+ * The Phase 5 core function. Accepts the user's answers, calls Gemini to
+ * evaluate them against the ideal answers, and saves the complete feedback
+ * report to MongoDB.
+ *
+ * SUBMISSION PIPELINE:
+ * ─────────────────────
+ *   1. Validate ownership + guard against double submission
+ *   2. Merge userAnswers into interview.questions[].answer
+ *   3. Build evaluation prompt (role + difficulty + all Q+A pairs)
+ *   4. Call Gemini API for evaluation
+ *   5. Parse + validate Gemini's feedback response
+ *   6. Write per-question scores/feedback + overall score/feedback to MongoDB
+ *   7. Set status → 'completed', set duration
+ *   8. Return the fully updated interview document
+ *
+ * WHY NOT SAVE PARTIAL STATE?
+ * ────────────────────────────
+ * The entire submit is treated as atomic. We only write to the database
+ * AFTER Gemini succeeds. If Gemini fails, the interview stays 'in-progress'
+ * so the user can retry without losing their answers.
+ *
+ * @param {string} userId         — MongoDB ObjectId of the authenticated user
+ * @param {string} interviewId    — MongoDB ObjectId of the interview
+ * @param {Array}  userAnswers    — Array of { questionId: string, answer: string }
+ * @param {number} [duration]     — Time taken in minutes (optional, from frontend timer)
+ * @returns {Promise<Object>}     — The fully updated interview document
+ * @throws {ApiError} 404         — Interview not found
+ * @throws {ApiError} 403         — Ownership mismatch
+ * @throws {ApiError} 400         — Already completed (prevents double-submit)
+ * @throws {ApiError} 502         — Gemini returned unparseable evaluation
+ * @throws {ApiError} 503         — Gemini API unreachable
+ */
+export const submitInterview = async (userId, interviewId, userAnswers, duration) => {
+  // ── Step 1: Fetch + validate ownership ────────────────────────────────────
+  const interview = await Interview.findById(interviewId)
+
+  if (!interview) {
+    throw new ApiError(404, 'Interview not found')
+  }
+
+  if (interview.userId.toString() !== userId.toString()) {
+    throw new ApiError(403, 'You are not authorized to submit this interview')
+  }
+
+  // Guard: prevent double submission
+  if (interview.status === 'completed') {
+    throw new ApiError(400, 'This interview has already been submitted')
+  }
+
+  // ── Step 2: Merge user answers into questions ──────────────────────────────
+  // Build a lookup map for O(1) answer retrieval by questionId
+  const answerMap = new Map(
+    userAnswers.map(({ questionId, answer }) => [questionId.toString(), answer])
+  )
+
+  // Mutate each question's answer field in-place
+  interview.questions.forEach((q) => {
+    const answer = answerMap.get(q._id.toString())
+    if (answer !== undefined) {
+      q.answer = answer.trim()
+    }
+  })
+
+  // ── Step 3: Build evaluation prompt ───────────────────────────────────────
+  const evaluationPrompt = buildEvaluationPrompt({
+    role:       interview.role,
+    difficulty: interview.difficulty,
+    type:       interview.type,
+    questions:  interview.questions,   // includes merged user answers
+  })
+
+  // ── Step 4: Call Gemini for evaluation ────────────────────────────────────
+  // If Gemini is unreachable → geminiProvider throws ApiError(503)
+  const rawEvaluation = await generateAIContent(evaluationPrompt)
+
+  // ── Step 5: Parse + validate the evaluation response ──────────────────────
+  // If Gemini returns garbage → feedbackParser throws ApiError(502)
+  const feedback = parseFeedback(rawEvaluation, interview.questions)
+
+  // ── Step 6: Apply scores and feedback to each question ────────────────────
+  const scoreMap = new Map(
+    feedback.questions.map(({ id, score, feedback: fb }) => [id, { score, feedback: fb }])
+  )
+
+  interview.questions.forEach((q) => {
+    const eval_ = scoreMap.get(q._id.toString())
+    if (eval_) {
+      q.score    = eval_.score
+      q.feedback = eval_.feedback
+    }
+  })
+
+  // ── Step 7: Save overall results ──────────────────────────────────────────
+  interview.score    = feedback.overallScore
+  interview.feedback = {
+    strengths:   feedback.strengths,
+    weaknesses:  feedback.weaknesses,
+    suggestions: feedback.suggestions,
+  }
+  interview.status   = 'completed'
+  if (duration) interview.duration = duration
+
+  // markModified tells Mongoose that the nested questions array has changed
+  // (required when mutating subdocuments directly instead of using $set)
+  interview.markModified('questions')
+  await interview.save()
+
+  return interview
+}
+

@@ -138,9 +138,9 @@ const NewInterview = () => {
       <DashboardLayout>
         <div className="flex flex-col items-center justify-center min-h-[70vh] text-center max-w-xl mx-auto px-4">
           <div className="relative mb-8">
-            <div className="absolute inset-0 bg-blue-500/20 blur-3xl rounded-full animate-pulse" />
-            <div className="relative w-20 h-20 rounded-2xl bg-gray-900 border border-blue-500/30 flex items-center justify-center">
-              <Sparkles className="w-10 h-10 text-blue-400 animate-pulse" />
+            <div className="absolute inset-0 bg-brand-500/20 blur-3xl rounded-full animate-pulse" />
+            <div className="relative w-20 h-20 rounded-2xl bg-gray-900 border border-brand-500/30 flex items-center justify-center">
+              <Sparkles className="w-10 h-10 text-brand-400 animate-pulse" />
             </div>
           </div>
 
@@ -161,7 +161,7 @@ const NewInterview = () => {
                     isCompleted 
                       ? "bg-green-950/50 border-green-500/50 text-green-400" 
                       : isActive 
-                        ? "bg-blue-950/50 border-blue-500 text-blue-400 animate-pulse scale-105" 
+                        ? "bg-brand-950/50 border-brand-500 text-brand-400 animate-pulse scale-105" 
                         : "bg-gray-950/50 border-gray-800 text-gray-600"
                   }`}>
                     {isCompleted ? <CheckCircle className="w-4 h-4" /> : <StepIcon className="w-4 h-4" />}
@@ -171,7 +171,7 @@ const NewInterview = () => {
                       isCompleted 
                         ? "text-gray-400 line-through decoration-gray-700/50" 
                         : isActive 
-                          ? "text-blue-400" 
+                          ? "text-brand-400" 
                           : "text-gray-600"
                     }`}>
                       {step.label}
@@ -185,7 +185,7 @@ const NewInterview = () => {
           {/* Loader bar */}
           <div className="w-full bg-gray-900 border border-gray-800 rounded-full h-2 mt-8 overflow-hidden">
             <div 
-              className="bg-blue-500 h-full rounded-full transition-all duration-1000 ease-out" 
+              className="bg-brand-500 h-full rounded-full transition-all duration-1000 ease-out" 
               style={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }}
             />
           </div>
@@ -200,7 +200,7 @@ const NewInterview = () => {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <BrainCircuit className="w-7 h-7 text-blue-400" />
+            <BrainCircuit className="w-7 h-7 text-brand-400" />
             Create AI Interview Session
           </h1>
           <p className="text-gray-400 text-sm mt-1">
@@ -223,7 +223,7 @@ const NewInterview = () => {
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 placeholder="e.g. Senior React Developer"
-                className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500 transition"
+                className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand-500 transition"
               />
             </div>
 
@@ -236,7 +236,7 @@ const NewInterview = () => {
                   onClick={() => setRole(sug)}
                   className={`text-xs px-3 py-1.5 rounded-lg border transition ${
                     role.toLowerCase() === sug.toLowerCase()
-                      ? "bg-blue-600/20 border-blue-500 text-blue-400"
+                      ? "bg-brand-600/20 border-brand-500 text-brand-400"
                       : "bg-gray-950 border-gray-800 text-gray-400 hover:text-white hover:border-gray-700"
                   }`}
                 >
@@ -262,7 +262,7 @@ const NewInterview = () => {
                     onClick={() => setDifficulty(diff)}
                     className={`flex flex-col items-center justify-center p-4 rounded-xl border capitalize transition ${
                       difficulty === diff
-                        ? "bg-blue-600/10 border-blue-500 text-white font-medium"
+                        ? "bg-brand-600/10 border-brand-500 text-white font-medium"
                         : "bg-gray-950 border-gray-800 text-gray-400 hover:text-white hover:border-gray-700"
                     }`}
                   >
@@ -294,7 +294,7 @@ const NewInterview = () => {
                     onClick={() => setType(t.value)}
                     className={`flex flex-col items-center justify-center p-4 rounded-xl border transition ${
                       type === t.value
-                        ? "bg-blue-600/10 border-blue-500 text-white font-medium"
+                        ? "bg-brand-600/10 border-brand-500 text-white font-medium"
                         : "bg-gray-950 border-gray-800 text-gray-400 hover:text-white hover:border-gray-700"
                     }`}
                   >
@@ -329,12 +329,12 @@ const NewInterview = () => {
                     onChange={(e) => setTechInput(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder="Type technology (React, Node.js, SQL) and press Enter"
-                    className="flex-1 bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition"
+                    className="flex-1 bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-brand-500 transition"
                   />
                   <button
                     type="button"
                     onClick={() => handleAddTech(techInput)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 rounded-xl font-medium transition"
+                    className="bg-brand-600 hover:bg-brand-700 text-white text-sm px-4 rounded-xl font-medium transition"
                   >
                     Add
                   </button>
@@ -393,7 +393,7 @@ const NewInterview = () => {
                 id="count-select"
                 value={questionCount}
                 onChange={(e) => setQuestionCount(Number(e.target.value))}
-                className="bg-gray-950 border border-gray-800 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                className="bg-gray-950 border border-gray-800 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-brand-500 transition cursor-pointer"
               >
                 <option value={5}>5 Questions</option>
                 <option value={8}>8 Questions (Recommended)</option>
@@ -403,7 +403,7 @@ const NewInterview = () => {
 
               <button
                 type="submit"
-                className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm px-6 py-3 rounded-xl font-semibold shadow-lg shadow-blue-500/10 hover:shadow-blue-500/20 transition duration-300"
+                className="flex items-center gap-2 bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white text-sm px-6 py-3 rounded-xl font-semibold shadow-lg shadow-brand-500/10 hover:shadow-brand-500/20 transition duration-300"
               >
                 Assemble with AI
                 <ChevronRight className="w-4 h-4" />

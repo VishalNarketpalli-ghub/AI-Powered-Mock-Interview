@@ -115,3 +115,48 @@ export const deleteInterview = async (req, res) => {
     message: 'Interview deleted successfully',
   })
 }
+
+// ─── PATCH /api/interviews/:id/start ─────────────────────────────────────────
+/**
+ * startInterview
+ * --------------
+ * Marks interview as 'in-progress'. Called when the session room mounts.
+ * Idempotent — safe to call multiple times (e.g., on browser refresh).
+ */
+export const startInterview = async (req, res) => {
+  const interview = await interviewService.startInterview(
+    req.user._id,
+    req.params.id
+  )
+
+  res.status(200).json({
+    success: true,
+    message: 'Interview session started',
+    interview,
+  })
+}
+
+// ─── POST /api/interviews/:id/submit ─────────────────────────────────────────
+/**
+ * submitInterview
+ * ---------------
+ * Receives user answers, triggers Gemini evaluation, saves results.
+ * Returns the fully updated interview document including feedback report.
+ */
+export const submitInterview = async (req, res) => {
+  const { answers, duration } = req.body
+
+  const interview = await interviewService.submitInterview(
+    req.user._id,
+    req.params.id,
+    answers,
+    duration
+  )
+
+  res.status(200).json({
+    success: true,
+    message: 'Interview submitted and evaluated successfully',
+    interview,
+  })
+}
+

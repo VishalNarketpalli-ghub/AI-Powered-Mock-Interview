@@ -32,7 +32,7 @@ const Sidebar = ({ user, initials, handleLogout, setSidebarOpen }) => (
     <aside className="flex flex-col h-full w-56 bg-gray-900 border-r border-gray-800">
         {/* Logo */}
         <div className="flex items-center gap-2 px-4 py-5 border-b border-gray-800">
-            <BrainCircuit className="w-5 h-5 text-blue-400" />
+            <BrainCircuit className="w-5 h-5 text-brand-400" />
             <span className="text-white font-semibold text-sm">
                 InterviewAI
             </span>
@@ -49,7 +49,7 @@ const Sidebar = ({ user, initials, handleLogout, setSidebarOpen }) => (
                         `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition
             ${
                 isActive
-                    ? "bg-blue-600 text-white font-medium"
+                    ? "bg-brand-600 text-white font-medium"
                     : "text-gray-400 hover:text-white hover:bg-gray-800"
             }`
                     }
@@ -64,7 +64,7 @@ const Sidebar = ({ user, initials, handleLogout, setSidebarOpen }) => (
         {/* User + Logout */}
         <div className="px-3 py-4 border-t border-gray-800">
             <div className="flex items-center gap-3 mb-3 px-1">
-                <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+                <div className="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
                     {initials}
                 </div>
                 <div className="overflow-hidden">
@@ -148,7 +148,7 @@ const DashboardLayout = ({ children }) => {
                     <span className="text-white font-semibold text-sm">
                         InterviewAI
                     </span>
-                    <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-semibold">
+                    <div className="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-semibold">
                         {initials}
                     </div>
                 </div>

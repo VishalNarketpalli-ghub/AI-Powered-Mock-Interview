@@ -5,7 +5,7 @@ import DashboardLayout from "../layouts/DashboardLayout";
 import StatsCard from "../components/StatsCard";
 import api from "../services/api";
 import { Plus, Clock, ChevronRight } from "lucide-react";
- 
+
 const ScoreBadge = ({ score }) => {
     const color =
         score >= 75
@@ -54,7 +54,7 @@ const Dashboard = () => {
         return (
             <DashboardLayout>
                 <div className="flex items-center justify-center h-full">
-                    <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
                 </div>
             </DashboardLayout>
         );
@@ -66,7 +66,7 @@ const Dashboard = () => {
             <div className="flex items-center justify-between mb-8">
                 <div>
                     <h1 className="text-xl font-semibold text-white">
-                        {greeting()}, {user?.name?.split(" ")[0]} 👋
+                        {greeting()}, {user?.name?.split(" ")[0]}
                     </h1>
                     <p className="text-sm text-gray-400 mt-1">
                         Ready to practice? Let's sharpen those skills.
@@ -74,7 +74,7 @@ const Dashboard = () => {
                 </div>
                 <button
                     onClick={() => navigate("/interviews/new")}
-                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2.5 rounded-lg transition"
+                    className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm px-4 py-2.5 rounded-lg transition"
                 >
                     <Plus className="w-4 h-4" />
                     New interview
@@ -113,7 +113,7 @@ const Dashboard = () => {
                     </h2>
                     <button
                         onClick={() => navigate("/interviews")}
-                        className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                        className="text-xs text-brand-400 hover:text-brand-300 flex items-center gap-1"
                     >
                         View all <ChevronRight className="w-3 h-3" />
                     </button>
@@ -126,7 +126,7 @@ const Dashboard = () => {
                         </p>
                         <button
                             onClick={() => navigate("/interviews/new")}
-                            className="text-blue-400 text-sm hover:underline"
+                            className="text-brand-400 text-sm hover:underline"
                         >
                             Start your first interview →
                         </button>

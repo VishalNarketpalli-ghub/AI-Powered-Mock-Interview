@@ -49,7 +49,7 @@ const Register = () => {
                             onChange={handleChange}
                             placeholder="John Doe"
                             required
-                            className="w-full bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-blue-500"
+                            className="w-full bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-brand-500"
                         />
                     </div>
 
@@ -64,7 +64,7 @@ const Register = () => {
                             onChange={handleChange}
                             placeholder="you@example.com"
                             required
-                            className="w-full bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-blue-500"
+                            className="w-full bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-brand-500"
                         />
                     </div>
 
@@ -79,14 +79,14 @@ const Register = () => {
                             onChange={handleChange}
                             placeholder="Min 6 characters"
                             required
-                            className="w-full bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-blue-500"
+                            className="w-full bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-brand-500"
                         />
                     </div>
 
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg text-sm font-medium transition disabled:opacity-50"
+                        className="w-full bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-lg text-sm font-medium transition disabled:opacity-50"
                     >
                         {loading ? "Creating account..." : "Create Account"}
                     </button>
@@ -94,7 +94,7 @@ const Register = () => {
 
                 <p className="text-center text-gray-400 text-sm mt-6">
                     Already have an account?{" "}
-                    <Link to="/login" className="text-blue-400 hover:underline">
+                    <Link to="/login" className="text-brand-400 hover:underline">
                         Sign in
                     </Link>
                 </p>

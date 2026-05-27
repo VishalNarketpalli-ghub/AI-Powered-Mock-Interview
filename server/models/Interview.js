@@ -54,10 +54,11 @@ const interviewSchema = new mongoose.Schema(
     questions: [
       {
         question: { type: String, required: true },
-        answer: { type: String, default: '' },        // user's typed answer
-        aiAnswer: { type: String, default: '' },       // ideal answer from Gemini
-        score: { type: Number, min: 0, max: 10 },      // per-question score
-        feedback: { type: String, default: '' },       // per-question AI feedback
+        topic:    { type: String, default: '' },        // e.g. "React Hooks" — from Gemini
+        answer: { type: String, default: '' },          // user's typed answer
+        aiAnswer: { type: String, default: '' },        // ideal answer from Gemini
+        score: { type: Number, min: 0, max: 10 },       // per-question score
+        feedback: { type: String, default: '' },        // per-question AI feedback
       },
     ],
     score: {

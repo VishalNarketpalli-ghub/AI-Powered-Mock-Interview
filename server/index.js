@@ -33,6 +33,9 @@ import connectDB from './config/db.js'
 import authRoutes from './routes/authRoutes.js'
 import userRoutes from './routes/userRoutes.js'
 import interviewRoutes from './routes/interviewRoutes.js'
+import resumeRoutes from './routes/resumeRoutes.js'
+import roomRoutes from './routes/roomRoutes.js'
+import initSockets from './sockets/index.js'
 import errorHandler from './middleware/errorMiddleware.js'
 
 dotenv.config()
@@ -88,6 +91,8 @@ app.use(cookieParser())           // parses cookies from Cookie header into req.
 app.use('/api/auth', authRoutes)
 app.use('/api/user', userRoutes)
 app.use('/api/interviews', interviewRoutes)
+app.use('/api/resume', resumeRoutes)
+app.use('/api/rooms', roomRoutes)
 
 // ─── Health Check ─────────────────────────────────────────────────────────────
 app.get('/', (req, res) => {
@@ -95,13 +100,9 @@ app.get('/', (req, res) => {
 })
 
 // ─── Socket.IO ────────────────────────────────────────────────────────────────
-// Placeholder — will be moved to sockets/index.js in Phase 5
-io.on('connection', (socket) => {
-    console.log('Socket connected:', socket.id)
-    socket.on('disconnect', () => {
-        console.log('Socket disconnected:', socket.id)
-    })
-})
+// Phase 5: All socket event handlers are managed in sockets/index.js
+// initSockets(io) registers all room:join, webrtc:*, code:*, chat:* events
+initSockets(io)
 
 // ─── 404 Handler ──────────────────────────────────────────────────────────────
 // This runs if NO route above matched the request URL.

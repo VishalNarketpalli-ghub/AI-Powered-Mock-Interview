@@ -100,8 +100,8 @@ const Interviews = () => {
             case "pending":
             default:
                 return {
-                    color: "text-blue-400",
-                    bg: "bg-blue-500/10",
+                    color: "text-brand-400",
+                    bg: "bg-brand-500/10",
                     label: "Ready to Start",
                 };
         }
@@ -150,7 +150,7 @@ const Interviews = () => {
                     </div>
                     <button
                         onClick={() => navigate("/interviews/new")}
-                        className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2.5 rounded-lg font-medium transition self-start sm:self-center"
+                        className="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm px-4 py-2.5 rounded-lg font-medium transition self-start sm:self-center"
                     >
                         <Plus className="w-4 h-4" />
                         New Interview
@@ -167,7 +167,7 @@ const Interviews = () => {
                     <select
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
-                        className="bg-gray-950 border border-gray-800 text-gray-300 text-xs px-3 py-2 rounded-lg focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                        className="bg-gray-950 border border-gray-800 text-gray-300 text-xs px-3 py-2 rounded-lg focus:outline-none focus:border-brand-500 transition cursor-pointer"
                     >
                         <option value="">All Statuses</option>
                         <option value="pending">Pending</option>
@@ -178,7 +178,7 @@ const Interviews = () => {
                     <select
                         value={difficultyFilter}
                         onChange={(e) => setDifficultyFilter(e.target.value)}
-                        className="bg-gray-950 border border-gray-800 text-gray-300 text-xs px-3 py-2 rounded-lg focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                        className="bg-gray-950 border border-gray-800 text-gray-300 text-xs px-3 py-2 rounded-lg focus:outline-none focus:border-brand-500 transition cursor-pointer"
                     >
                         <option value="">All Difficulties</option>
                         <option value="easy">Easy</option>
@@ -189,7 +189,7 @@ const Interviews = () => {
                     <select
                         value={typeFilter}
                         onChange={(e) => setTypeFilter(e.target.value)}
-                        className="bg-gray-950 border border-gray-800 text-gray-300 text-xs px-3 py-2 rounded-lg focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                        className="bg-gray-950 border border-gray-800 text-gray-300 text-xs px-3 py-2 rounded-lg focus:outline-none focus:border-brand-500 transition cursor-pointer"
                     >
                         <option value="">All Types</option>
                         <option value="technical">Technical</option>
@@ -201,7 +201,7 @@ const Interviews = () => {
                 {/* Sessions list */}
                 {loading ? (
                     <div className="flex items-center justify-center py-20">
-                        <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                        <div className="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
                     </div>
                 ) : interviews.length === 0 ? (
                     <div className="text-center py-20 bg-gray-900/40 border border-gray-800 border-dashed rounded-2xl">
@@ -215,7 +215,7 @@ const Interviews = () => {
                         </p>
                         <button
                             onClick={() => navigate("/interviews/new")}
-                            className="text-sm bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium transition inline-flex items-center gap-2"
+                            className="text-sm bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-lg font-medium transition inline-flex items-center gap-2"
                         >
                             <Sparkles className="w-4 h-4" />
                             Create your first interview
@@ -241,7 +241,7 @@ const Interviews = () => {
                                         <div className="flex-1 min-w-0 space-y-2">
                                             {/* Title row */}
                                             <div className="flex items-center gap-3 flex-wrap">
-                                                <h3 className="text-base font-semibold text-white group-hover:text-blue-400 transition-colors truncate">
+                                                <h3 className="text-base font-semibold text-white group-hover:text-brand-400 transition-colors truncate">
                                                     {session.role}
                                                 </h3>
                                                 <span

@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+@theme {
+  /* Brand color palette — #E30B5C raspberry */
+  --color-brand-50:  #fff0f5;
+  --color-brand-100: #ffe1ec;
+  --color-brand-200: #ffc4da;
+  --color-brand-300: #f990b7;
+  --color-brand-400: #f45d93;
+  --color-brand-500: #eb2a73;
+  --color-brand-600: #E30B5C;
+  --color-brand-700: #c2044b;
+  --color-brand-800: #a1053f;
+  --color-brand-900: #860938;
+  --color-brand-950: #4c001c;
+}

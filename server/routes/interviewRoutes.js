@@ -58,6 +58,8 @@ import {
   getInterviews,
   getInterview,
   deleteInterview,
+  startInterview,
+  submitInterview,
 } from '../controllers/interviewController.js'
 
 const router = express.Router()
@@ -131,37 +133,41 @@ const interviewIdValidation = [
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 // All routes require authentication — protect on every route
-router.post(
-  '/',
-  aiLimiter,
-  protect,
-  createInterviewValidation,
-  validate,
-  createInterview
-)
+router.post('/',aiLimiter,protect,createInterviewValidation,validate,createInterview)
 
-router.get(
-  '/',
-  protect,
-  getInterviewsValidation,
-  validate,
-  getInterviews
-)
+router.get('/',protect,getInterviewsValidation,validate,getInterviews)
 
-router.get(
-  '/:id',
-  protect,
-  interviewIdValidation,
-  validate,
-  getInterview
-)
+router.get('/:id',protect,interviewIdValidation,validate,getInterview)
 
-router.delete(
-  '/:id',
-  protect,
-  interviewIdValidation,
-  validate,
-  deleteInterview
-)
+router.delete('/:id',protect,interviewIdValidation,validate,deleteInterview)
+
+// ─── PATCH /api/interviews/:id/start ─────────────────────────────────────────
+// Marks the interview as 'in-progress'. Idempotent — safe to call on refresh.
+router.patch('/:id/start',protect,interviewIdValidation,validate,startInterview)
+
+// ─── POST /api/interviews/:id/submit ─────────────────────────────────────────
+// Receives answers array, triggers Gemini evaluation, saves scores & feedback.
+const submitInterviewValidation = [
+  body('answers')
+    .isArray({ min: 1 }).withMessage('Answers must be a non-empty array'),
+
+  body('answers.*.questionId')
+    .notEmpty().withMessage('Each answer must have a questionId')
+    .isMongoId().withMessage('Each questionId must be a valid MongoDB ID'),
+
+  body('answers.*.answer')
+    .notEmpty().withMessage('Each answer must not be empty')
+    .isString().withMessage('Each answer must be a string')
+    .isLength({ max: 5000 }).withMessage('Each answer must be 5000 characters or less')
+    .trim(),
+
+  body('duration')
+    .optional()
+    .isInt({ min: 0, max: 300 }).withMessage('Duration must be between 0 and 300 minutes')
+    .toInt(),
+]
+
+router.post('/:id/submit',protect, interviewIdValidation, submitInterviewValidation, validate, submitInterview)
 
 export default router
+
