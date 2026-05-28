@@ -35,9 +35,13 @@ import User from '../models/User.js'
 import ApiError from '../utils/ApiError.js'
 
 const protect = async (req, res, next) => {
-  // Read the token from the httpOnly cookie
-  // (httpOnly means JS cannot access it — XSS-safe)
-  const token = req.cookies.token
+  // Read the token from the httpOnly cookie OR authorization header
+  // Mobile browsers block third-party cookies, so the frontend will send it in the header
+  let token = req.cookies.token
+
+  if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+    token = req.headers.authorization.split(' ')[1]
+  }
 
   if (!token) {
     throw new ApiError(401, 'Not authorized — no token provided')

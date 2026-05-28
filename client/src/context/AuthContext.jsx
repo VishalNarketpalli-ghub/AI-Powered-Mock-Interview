@@ -27,15 +27,17 @@ export const AuthProvider = ({ children }) => {
   }
 
   const login = async (email, password) => {
-    // server sets the cookie automatically in the response
+    // server sets the cookie automatically in the response, but we also save the token
     const { data } = await api.post('/api/auth/login', { email, password })
+    if (data.token) localStorage.setItem('token', data.token)
     setUser(data.user)
     return data
   }
 
   const register = async (name, email, password) => {
-    // server sets the cookie automatically in the response
+    // server sets the cookie automatically in the response, but we also save the token
     const { data } = await api.post('/api/auth/register', { name, email, password })
+    if (data.token) localStorage.setItem('token', data.token)
     setUser(data.user)
     return data
   }
@@ -47,6 +49,7 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error('Logout error', error)
     } finally {
+      localStorage.removeItem('token')
       setUser(null)
     }
   }

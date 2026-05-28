@@ -42,6 +42,16 @@ const api = axios.create({
   withCredentials: true,  // REQUIRED — sends the httpOnly cookie with every request
 })
 
+// ─── Request Interceptor ──────────────────────────────────────────────────────
+api.interceptors.request.use((config) => {
+  // Read token from localStorage (fallback for mobile/third-party cookie blocking)
+  const token = localStorage.getItem('token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
 // ─── Response Interceptor ─────────────────────────────────────────────────────
 api.interceptors.response.use(
   // Success case — pass through the response unchanged

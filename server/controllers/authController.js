@@ -72,6 +72,7 @@ export const register = async (req, res) => {
     // Return only what the frontend needs — never include password or internal fields
     res.status(201).json({
         success: true,
+        token,
         user: {
             _id: user._id,
             name: user.name,
@@ -105,6 +106,7 @@ export const login = async (req, res) => {
 
     res.status(200).json({
         success: true,
+        token,
         user: {
             _id: user._id,
             name: user.name,
