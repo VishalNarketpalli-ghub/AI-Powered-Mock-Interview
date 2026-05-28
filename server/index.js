@@ -42,6 +42,7 @@ dotenv.config()
 connectDB()
 
 const app = express()
+app.set('trust proxy', 1)
 const httpServer = createServer(app)
 
 // ─── Socket.IO ────────────────────────────────────────────────────────────────

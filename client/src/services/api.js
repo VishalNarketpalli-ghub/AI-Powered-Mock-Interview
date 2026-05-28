@@ -52,7 +52,10 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       // Only redirect if user is NOT already on an auth page
       // (avoids redirect loop when /api/auth/me returns 401 on page load)
+      // Also exclude '/' — unauthenticated users on the landing page
+      // will naturally get a 401 from /api/auth/me; that is expected.
       const isAuthPage =
+        window.location.pathname === '/' ||
         window.location.pathname === '/login' ||
         window.location.pathname === '/register'
 
