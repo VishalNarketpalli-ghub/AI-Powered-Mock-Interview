@@ -209,6 +209,7 @@ const Room = () => {
     const editorRef = useRef(null);
     const monacoRef = useRef(null);
     const cursorDecorationsRef = useRef({});
+    const cursorWidgetsRef = useRef({});
     const cursorTimeoutsRef = useRef({});
 
     // ── Collaborative Cursor Handlers ─────────────────────────────────────────
@@ -218,12 +219,25 @@ const Room = () => {
             delete cursorTimeoutsRef.current[socketId];
         }
 
-        if (editorRef.current && cursorDecorationsRef.current[socketId]) {
-            editorRef.current.deltaDecorations(cursorDecorationsRef.current[socketId], []);
-            delete cursorDecorationsRef.current[socketId];
+        // Sanitize socketId to match the CSS class names
+        const safeSockId = socketId.replace(/[^a-zA-Z0-9]/g, '_');
+
+        if (editorRef.current) {
+            // Remove the decoration (the colored bar)
+            if (cursorDecorationsRef.current[socketId]) {
+                editorRef.current.deltaDecorations(cursorDecorationsRef.current[socketId], []);
+                delete cursorDecorationsRef.current[socketId];
+            }
+
+            // Remove the Content Widget
+            if (cursorWidgetsRef.current[socketId]) {
+                editorRef.current.removeContentWidget(cursorWidgetsRef.current[socketId].widget);
+                delete cursorWidgetsRef.current[socketId];
+            }
         }
 
-        const styleEl = document.getElementById(`cursor-style-${socketId}`);
+        // Remove the injected style element
+        const styleEl = document.getElementById(`cursor-style-${safeSockId}`);
         if (styleEl) {
             styleEl.remove();
         }
@@ -235,14 +249,7 @@ const Room = () => {
         const editor = editorRef.current;
         const monaco = monacoRef.current;
 
-        const styleId = `cursor-style-${socketId}`;
-        let styleEl = document.getElementById(styleId);
-        if (!styleEl) {
-            styleEl = document.createElement("style");
-            styleEl.id = styleId;
-            document.head.appendChild(styleEl);
-        }
-
+        // Assign a deterministic color based on the user's name
         const colors = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#14b8a6"];
         let hash = 0;
         for (let i = 0; i < userName.length; i++) {
@@ -250,32 +257,26 @@ const Room = () => {
         }
         const color = colors[Math.abs(hash) % colors.length];
 
-        styleEl.innerHTML = `
-            .remote-cursor-${socketId} {
+        // Sanitize socketId for use in CSS class names (replace non-alphanumeric chars)
+        const safeSockId = socketId.replace(/[^a-zA-Z0-9]/g, '_');
+
+        // 1. Inject/update dynamic CSS for this remote cursor bar
+        const styleId = `cursor-style-${safeSockId}`;
+        let styleEl = document.getElementById(styleId);
+        if (!styleEl) {
+            styleEl = document.createElement("style");
+            styleEl.id = styleId;
+            document.head.appendChild(styleEl);
+        }
+        styleEl.textContent = `
+            .remote-cursor-${safeSockId} {
                 border-left: 2px solid ${color} !important;
-                position: relative;
-            }
-            .remote-cursor-${socketId}::after {
-                content: "${userName}";
-                position: absolute;
-                top: -16px;
-                left: 0;
-                background: ${color};
-                color: #ffffff;
-                font-size: 9px;
-                font-weight: 600;
-                padding: 1px 4px;
-                border-radius: 3px;
-                white-space: nowrap;
-                pointer-events: none;
-                z-index: 100;
-                font-family: sans-serif;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.25);
-                transition: opacity 0.3s ease;
-                opacity: 1;
+                position: absolute !important;
+                z-index: 10;
             }
         `;
 
+        // 2. Create/Update the decoration (cursor bar)
         const oldDecorations = cursorDecorationsRef.current[socketId] || [];
         const newDecorations = [
             {
@@ -286,7 +287,8 @@ const Room = () => {
                     position.column
                 ),
                 options: {
-                    className: `remote-cursor-${socketId}`,
+                    className: `remote-cursor-${safeSockId}`,
+                    stickiness: monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
                 },
             },
         ];
@@ -296,37 +298,64 @@ const Room = () => {
             newDecorations
         );
 
+        // 3. Create or update the Content Widget for the floating name tag
+        if (cursorWidgetsRef.current[socketId]) {
+            // If the widget already exists, update coordinates and show it
+            const entry = cursorWidgetsRef.current[socketId];
+            entry.state.lineNumber = position.lineNumber;
+            entry.state.column = position.column;
+            entry.domNode.style.opacity = "1";
+            editor.layoutContentWidget(entry.widget);
+        } else {
+            // First time seeing this user: build the DOM Node
+            const state = { lineNumber: position.lineNumber, column: position.column };
+            const domNode = document.createElement("div");
+            domNode.textContent = userName.slice(0, 8); // truncate to 8 characters
+
+            // Premium chip style matching the theme
+            Object.assign(domNode.style, {
+                background: color,
+                color: "#ffffff",
+                fontSize: "10px",
+                fontWeight: "600",
+                fontFamily: "Inter, system-ui, sans-serif",
+                padding: "2px 6px",
+                borderRadius: "3px 3px 3px 0",
+                pointerEvents: "none",
+                whiteSpace: "nowrap",
+                zIndex: "100",
+                boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
+                transition: "opacity 0.2s ease",
+                opacity: "1",
+            });
+
+            const widget = {
+                getId: () => `cursor-label-${safeSockId}`,
+                getDomNode: () => domNode,
+                getPosition: () => ({
+                    position: { lineNumber: state.lineNumber, column: state.column },
+                    preference: [
+                        monaco.editor.ContentWidgetPositionPreference.ABOVE, // Prefer drawing above the cursor
+                        monaco.editor.ContentWidgetPositionPreference.BELOW  // Fallback to below if on line 1
+                    ]
+                })
+            };
+
+            editor.addContentWidget(widget);
+            editor.layoutContentWidget(widget); // Force recalculation immediately
+            cursorWidgetsRef.current[socketId] = { widget, state, domNode };
+        }
+
+        // 4. Auto-fade the name label after 3 seconds of cursor inactivity
         if (cursorTimeoutsRef.current[socketId]) {
             clearTimeout(cursorTimeoutsRef.current[socketId]);
         }
 
         cursorTimeoutsRef.current[socketId] = setTimeout(() => {
-            styleEl.innerHTML = `
-                .remote-cursor-${socketId} {
-                    border-left: 2px solid ${color} !important;
-                    position: relative;
-                }
-                .remote-cursor-${socketId}::after {
-                    content: "${userName}";
-                    position: absolute;
-                    top: -16px;
-                    left: 0;
-                    background: ${color};
-                    color: #ffffff;
-                    font-size: 9px;
-                    font-weight: 600;
-                    padding: 1px 4px;
-                    border-radius: 3px;
-                    white-space: nowrap;
-                    pointer-events: none;
-                    z-index: 100;
-                    font-family: sans-serif;
-                    box-shadow: 0 2px 4px rgba(0,0,0,0.25);
-                    transition: opacity 0.3s ease;
-                    opacity: 0;
-                }
-            `;
-        }, 2000);
+            if (cursorWidgetsRef.current[socketId]) {
+                cursorWidgetsRef.current[socketId].domNode.style.opacity = "0";
+            }
+        }, 3000);
     }, []);
 
     const { roomId } = useParams();
@@ -336,6 +365,13 @@ const Room = () => {
     // ── Language state ────────────────────────────────────────────────────────
     const [selectedLang, setSelectedLang] = useState(SUPPORTED_LANGUAGES[0]);
     const [showLangMenu, setShowLangMenu] = useState(false);
+
+    // Keep a ref so callbacks (onLangRequest) can read the latest language
+    // without being recreated on every render.
+    const selectedLangRef = useRef(SUPPORTED_LANGUAGES[0]);
+    useEffect(() => {
+        selectedLangRef.current = selectedLang;
+    }, [selectedLang]);
 
     // ── Code state ────────────────────────────────────────────────────────────
     const [code, setCode] = useState(STARTER_CODE.nodejs);
@@ -369,13 +405,51 @@ const Room = () => {
         emitRunStart,
         emitCodeOutput,
         emitCursorMove,
+        emitCodeSync,
+        emitLangSync,
         emitOffer,
         emitAnswer,
         emitIceCandidate,
     } = useSocket(roomId, user, {
+        onUserJoined: (name) => toast.success(`${name} joined the room`),
+        onUserLeft: (name) => toast.success(`${name} left the room`),
+        onCodeRequest: (targetSocketId) => {
+            // An existing peer receives this when someone joins. Push our current code to them.
+            // Using a ref to access latest code state without needing to include it in useSocket deps.
+            emitCodeSync(codeRef.current, targetSocketId);
+        },
+        onLangRequest: (targetSocketId) => {
+            // An existing peer receives this when someone joins. Push our current language to them.
+            // Use a ref so we always get the latest selectedLang without stale closure issues.
+            const lang = selectedLangRef.current;
+            emitLangSync(lang.jdoodle, lang.versionIndex, targetSocketId);
+        },
+        onCodeSync: (syncedCode) => {
+            // New joiner receives this directly.
+            isRemoteUpdate.current = true;
+            setCode(syncedCode);
+        },
+        onLangSync: ({ language, versionIndex }) => {
+            // New joiner receives the existing peer's current language.
+            const lang = SUPPORTED_LANGUAGES.find(l => l.jdoodle === language);
+            if (lang) {
+                setSelectedLang(lang);
+                // Also reset code to the starter for this language so the editor
+                // language mode matches what the code:sync will deliver momentarily.
+                isRemoteUpdate.current = true;
+                setCode(STARTER_CODE[lang.jdoodle] || "");
+            }
+        },
         onCursorUpdate: handleCursorUpdate,
         onCursorLeave: handleCursorLeave,
     });
+
+    // We need a ref for the code so that onCodeRequest can access the latest state 
+    // inside the callback without recreating the useSocket hook.
+    const codeRef = useRef(code);
+    useEffect(() => {
+        codeRef.current = code;
+    }, [code]);
 
     // ── WebRTC hook ───────────────────────────────────────────────────────────
     const {
@@ -430,32 +504,40 @@ const Room = () => {
         }
     }, [remoteOutput]);
 
+    // Ref to hold the cursor-position listener disposable for clean unmount
+    const cursorDisposableRef = useRef(null);
+
     const handleEditorDidMount = (editor, monaco) => {
         editorRef.current = editor;
         monacoRef.current = monaco;
-    };
 
-    // ── Listen for local cursor movements ──────────────────────────────────────
-    useEffect(() => {
-        if (!editorRef.current) return;
-
-        const disposable = editorRef.current.onDidChangeCursorPosition((e) => {
-            const position = e.position;
+        // ── Register cursor-position listener HERE, not in a useEffect ──────────
+        // A useEffect runs before Monaco has mounted, so editorRef.current is null
+        // and the effect returns early — the listener would never be registered.
+        // By hooking into onMount we are guaranteed the editor instance exists.
+        cursorDisposableRef.current = editor.onDidChangeCursorPosition((e) => {
             emitCursorMove({
-                lineNumber: position.lineNumber,
-                column: position.column,
+                lineNumber: e.position.lineNumber,
+                column: e.position.column,
             });
         });
+    };
 
+    // ── Dispose cursor listener on unmount ────────────────────────────────────
+    useEffect(() => {
         return () => {
-            disposable.dispose();
+            cursorDisposableRef.current?.dispose();
         };
-    }, [emitCursorMove]);
+    }, []);
 
     // ── Clean up remote cursors on unmount ─────────────────────────────────────
     useEffect(() => {
         return () => {
-            Object.keys(cursorDecorationsRef.current).forEach((sockId) => {
+            const allSocketIds = new Set([
+                ...Object.keys(cursorDecorationsRef.current),
+                ...Object.keys(cursorWidgetsRef.current)
+            ]);
+            allSocketIds.forEach((sockId) => {
                 handleCursorLeave(sockId);
             });
         };
@@ -656,6 +738,10 @@ const Room = () => {
                                 tabSize: 4,
                                 renderWhitespace: "selection",
                                 smoothScrolling: true,
+                                // Required for content widgets (floating name tags) to
+                                // render outside the editor's overflow:hidden boundary.
+                                // Without this they get clipped at the editor edges.
+                                fixedOverflowWidgets: true,
                             }}
                         />
                     </div>

@@ -148,6 +148,7 @@ export default function useSocket(roomId, user, options = {}) {
                 if (prev.find(p => p.socketId === socketId)) return prev
                 return [...prev, { socketId, name: joinedUser.name, _id: joinedUser._id, shouldInitiate: true }]
             })
+            if (options.onUserJoined) options.onUserJoined(joinedUser.name)
         })
 
         socket.on('room:existing-peers', ({ peers: existingPeers }) => {
@@ -163,9 +164,30 @@ export default function useSocket(roomId, user, options = {}) {
         socket.on('room:user-left', ({ user: leftUser, socketId }) => {
             console.log('[Socket] User left:', leftUser.name)
             setPeers(prev => prev.filter(p => p._id !== leftUser._id))
+            if (options.onUserLeft) options.onUserLeft(leftUser.name)
             if (options.onCursorLeave && socketId) {
                 options.onCursorLeave(socketId)
             }
+        })
+
+        // Existing peer receives this when a new user joins — push current code to them
+        socket.on('code:request', ({ targetSocketId }) => {
+            if (options.onCodeRequest) options.onCodeRequest(targetSocketId)
+        })
+
+        // Existing peer receives this when a new user joins — push current language to them
+        socket.on('lang:request', ({ targetSocketId }) => {
+            if (options.onLangRequest) options.onLangRequest(targetSocketId)
+        })
+
+        // New joiner receives this with the existing peer's current code
+        socket.on('code:sync', ({ code }) => {
+            if (options.onCodeSync) options.onCodeSync(code)
+        })
+
+        // New joiner receives this with the existing peer's current language
+        socket.on('lang:sync', ({ language, versionIndex }) => {
+            if (options.onLangSync) options.onLangSync({ language, versionIndex })
         })
 
         socket.on('cursor:update', ({ socketId, userName, position }) => {
@@ -263,6 +285,16 @@ export default function useSocket(roomId, user, options = {}) {
         socketRef.current.emit('cursor:move', { roomId, position })
     }, [roomId])
 
+    const emitCodeSync = useCallback((code, targetSocketId) => {
+        if (!socketRef.current?.connected) return
+        socketRef.current.emit('code:sync', { code, targetSocketId })
+    }, [])
+
+    const emitLangSync = useCallback((language, versionIndex, targetSocketId) => {
+        if (!socketRef.current?.connected) return
+        socketRef.current.emit('lang:sync', { language, versionIndex, targetSocketId })
+    }, [])
+
     const emitOffer = useCallback((offer, to) => {
         socketRef.current?.emit('webrtc:offer', { offer, to, roomId })
     }, [roomId])
@@ -293,6 +325,8 @@ export default function useSocket(roomId, user, options = {}) {
         emitRunStart,
         emitCodeOutput,
         emitCursorMove,
+        emitCodeSync,
+        emitLangSync,
         emitOffer,
         emitAnswer,
         emitIceCandidate,

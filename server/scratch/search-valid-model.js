@@ -24,10 +24,10 @@ const testModels = async () => {
     try {
       const model = genAI.getGenerativeModel({ model: modelName });
       const result = await model.generateContent('Say ok in one word.');
-      console.log(`✅ Success for ${modelName}:`, result.response.text().trim());
+      console.log(` Success for ${modelName}:`, result.response.text().trim());
       return; // Stop on first successful model!
     } catch (err) {
-      console.error(`❌ Failed for ${modelName}:`, err.message.substring(0, 150));
+      console.error(` Failed for ${modelName}:`, err.message.substring(0, 150));
     }
     console.log('------------------------------------');
   }

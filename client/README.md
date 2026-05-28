@@ -1,16 +1,56 @@
-# React + Vite
+# InterviewAI — Frontend Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This is the React frontend for the InterviewAI platform. It is built using modern tooling including **Vite**, **React 19**, and **Tailwind CSS 4**.
 
-Currently, two official plugins are available:
+##  Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Premium UI/UX:** Responsive, dark-mode-first aesthetic with smooth micro-animations.
+- **Real-time Editor:** Integrated Monaco Editor for a VSCode-like coding experience in the browser.
+- **Live Collaboration:** WebRTC and Socket.io integrations for peer-to-peer audio, video, and real-time cursor syncing.
+- **Interactive Dashboards:** Dynamic charts (Recharts) and analytics tracking user performance.
 
-## React Compiler
+##  Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Framework:** React 19
+- **Build Tool:** Vite
+- **Styling:** Tailwind CSS (v4)
+- **Routing:** React Router DOM
+- **State Management:** Zustand
+- **Code Editor:** `@monaco-editor/react`
+- **Networking:** Axios, Socket.io-client
 
-## Expanding the ESLint configuration
+##  Getting Started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Prerequisites
+Make sure you have Node.js installed (v18+ recommended).
+
+### Installation
+1. Clone the repository and navigate to the `client` directory.
+2. Install the required dependencies:
+   ```bash
+   npm install
+   ```
+3. Create a `.env` file in the root of the `client` directory and configure the backend URL:
+   ```env
+   VITE_API_URL=http://localhost:5000
+   ```
+
+### Development Server
+Run the local development server with Hot Module Replacement (HMR):
+```bash
+npm run dev
+```
+Open [http://localhost:5173](http://localhost:5173) to view it in your browser.
+
+### Building for Production
+To create an optimized production build:
+```bash
+npm run build
+```
+The build artifacts will be stored in the `dist/` directory. You can preview the production build locally using `npm run preview`.
+
+##  Environment Variables
+
+- `VITE_API_URL`: The base URL pointing to the backend Express server. This is essential for authentication, AI feedback requests, and WebSocket connections.
+
+**Note:** The `.env` file is excluded via `.gitignore` to ensure production endpoints and variables remain secure.

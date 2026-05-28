@@ -64,9 +64,17 @@ const Sidebar = ({ user, initials, handleLogout, setSidebarOpen }) => (
         {/* User + Logout */}
         <div className="px-3 py-4 border-t border-gray-800">
             <div className="flex items-center gap-3 mb-3 px-1">
-                <div className="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
-                    {initials}
-                </div>
+                {user?.avatar ? (
+                    <img
+                        src={user.avatar}
+                        alt={user.name}
+                        className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-gray-800"
+                    />
+                ) : (
+                    <div className="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+                        {initials}
+                    </div>
+                )}
                 <div className="overflow-hidden">
                     <p className="text-sm text-white font-medium truncate">
                         {user?.name}
@@ -148,9 +156,17 @@ const DashboardLayout = ({ children }) => {
                     <span className="text-white font-semibold text-sm">
                         InterviewAI
                     </span>
-                    <div className="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-semibold">
-                        {initials}
-                    </div>
+                    {user?.avatar ? (
+                        <img
+                            src={user.avatar}
+                            alt={user.name}
+                            className="w-8 h-8 rounded-full object-cover border border-gray-800"
+                        />
+                    ) : (
+                        <div className="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-semibold">
+                            {initials}
+                        </div>
+                    )}
                 </div>
 
                 {/* Page content */}

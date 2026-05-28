@@ -171,14 +171,9 @@ export default function initSockets(io) {
                 })
 
                 /**
-                 * BUG FIX — Tell the JOINER about peers who are already in the room
-                 *
-                 * Without this, the joining user never receives a room:user-joined
-                 * event for people who joined BEFORE them, so their peer count stays
-                 * at 0 and they see "waiting for partner" even when the host is online.
-                 *
-                 * We scan socketUserMap for other sockets already in this room and
-                 * send that list back to the new joiner as room:existing-peers.
+                 * Tell the JOINER about peers who are already in the room.
+                 * Also ask each existing peer to push their current code to the
+                 * new joiner so the joiner always starts with up-to-date code.
                  */
                 const existingPeers = []
                 for (const [sockId, info] of socketUserMap.entries()) {
@@ -193,6 +188,12 @@ export default function initSockets(io) {
                 if (existingPeers.length > 0) {
                     socket.emit('room:existing-peers', { peers: existingPeers })
                     console.log(`[Socket] Sent ${existingPeers.length} existing peer(s) to ${user.name}`)
+
+                    // Ask each existing peer to send their current code AND language to the new joiner
+                    for (const peer of existingPeers) {
+                        io.to(peer.socketId).emit('code:request', { targetSocketId: socket.id })
+                        io.to(peer.socketId).emit('lang:request', { targetSocketId: socket.id })
+                    }
                 }
 
                 console.log(`[Socket] ${user.name} joined room ${roomId}`)
@@ -253,6 +254,24 @@ export default function initSockets(io) {
          */
         socket.on('code:change', ({ roomId, code }) => {
             socket.to(roomId).emit('code:update', { code })
+        })
+
+        /**
+         * code:sync — point-to-point code push when a new joiner arrives
+         * The existing peer calls emitCodeSync(code, targetSocketId).
+         * We relay it only to that specific socket (not the whole room).
+         */
+        socket.on('code:sync', ({ code, targetSocketId }) => {
+            io.to(targetSocketId).emit('code:sync', { code })
+        })
+
+        /**
+         * lang:sync — point-to-point language push when a new joiner arrives.
+         * The existing peer calls emitLangSync(language, versionIndex, targetSocketId).
+         * We relay it only to that specific socket so only the new joiner is updated.
+         */
+        socket.on('lang:sync', ({ language, versionIndex, targetSocketId }) => {
+            io.to(targetSocketId).emit('lang:sync', { language, versionIndex })
         })
 
         socket.on('code:language', ({ roomId, language, versionIndex }) => {
@@ -337,6 +356,9 @@ export default function initSockets(io) {
     async function handleLeave(socket, roomId, userInfo = null) {
         const info = userInfo || socketUserMap.get(socket.id)
         if (!info) return
+
+        // Prevent double leaving by removing the socket from the map immediately
+        socketUserMap.delete(socket.id)
 
         socket.leave(roomId)
 
