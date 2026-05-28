@@ -38,12 +38,15 @@ import ApiError from '../utils/ApiError.js'
  * This is the industry-standard approach for web authentication.
  */
 const sendTokenCookie = (res, token) => {
+    // If deployed on Render/Vercel, we need secure and sameSite: 'none'
+    // Even if NODE_ENV isn't explicitly set to 'production' on Render
+    const isProd = process.env.NODE_ENV === 'production' || 
+                   (process.env.CLIENT_URL && process.env.CLIENT_URL.includes('vercel.app'));
+
     res.cookie('token', token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',  // HTTPS-only in production
-        sameSite: process.env.NODE_ENV === 'production'
-            ? 'none'
-            : 'strict',
+        secure: isProd,
+        sameSite: isProd ? 'none' : 'strict',
         maxAge: 7 * 24 * 60 * 60 * 1000,  // 7 days in milliseconds
     })
 }
@@ -125,12 +128,15 @@ export const getMe = async (req, res) => {
 
 // ─── @route  POST /api/auth/logout ───────────────────────────────────────────
 export const logout = (req, res) => {
+    const isProd = process.env.NODE_ENV === 'production' || 
+                   (process.env.CLIENT_URL && process.env.CLIENT_URL.includes('vercel.app'));
+
     // Overwrite the cookie with an empty value and an expired date
     // The browser immediately removes cookies that are past their expiry
     res.cookie('token', '', {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'strict',
+        secure: isProd,
+        sameSite: isProd ? 'none' : 'strict',
         expires: new Date(0),
     })
     res.status(200).json({ success: true, message: 'Logged out successfully' })
