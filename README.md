@@ -8,7 +8,7 @@ This repository is structured as a **monorepo**, containing both the React front
 
 ##  Key Features
 
-- **AI Voice Panels:** Conduct realistic interviews using voice or text. The simulator handles stateful, conversation-aware dialogs — grilling you on edge cases and depth just like in actual engineering loops, powered by Google's Gemini AI.
+- **AI Mock Interviews:** Generate tailored technical and behavioral interview sessions powered by Google's Gemini AI. Submit your text responses to receive detailed scoring, strengths, weaknesses, and targeted improvement suggestions.
 - **Multi-language Compiler:** Write code in 9+ languages (including JS, Python, Go, Rust, Java, and C++) with custom standard inputs and dynamic output consoles.
 - **WebRTC Peer Rooms:** Connect with peers worldwide in collaborative practice rooms. Share practice links, stream video/audio P2P, chat in real-time, and sync code editor changes instantly.
 - **ATS Resume Optimizer:** Upload your resume (PDF) and target job description to get a comprehensive compatibility score, missing keywords analysis, and formatting feedback to beat the ATS.
